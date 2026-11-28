@@ -98,8 +98,8 @@ jobs:
 
             - name: Check changed interface code
               run: |
-                  dart format --output=none lib/common/garb.dart lib/common/assets.dart lib/common/widgets/custom_toast.dart lib/common/widgets/floating_navigation_bar.dart lib/models/common/nav_bar_config.dart lib/models/common/theme/theme_color_type.dart lib/pages/main/view.dart lib/pages/main/controller.dart lib/router/app_pages.dart lib/pages/home/view.dart lib/pages/dynamics/view.dart lib/pages/mine/view.dart test/widgets/garb_test.dart
-                  flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib/common/garb.dart lib/common/assets.dart lib/common/widgets/custom_toast.dart lib/common/widgets/floating_navigation_bar.dart lib/models/common/nav_bar_config.dart lib/models/common/theme/theme_color_type.dart lib/pages/main/view.dart lib/pages/main/controller.dart lib/router/app_pages.dart lib/pages/home/view.dart lib/pages/dynamics/view.dart lib/pages/mine/view.dart test/widgets/garb_test.dart
+                  dart format --output=none lib/common/garb.dart lib/common/constants.dart lib/http/api.dart lib/common/assets.dart lib/common/widgets/custom_toast.dart lib/common/widgets/floating_navigation_bar.dart lib/models/common/nav_bar_config.dart lib/models/common/theme/theme_color_type.dart lib/pages/main/view.dart lib/pages/main/controller.dart lib/router/app_pages.dart lib/pages/home/view.dart lib/pages/dynamics/view.dart lib/pages/mine/view.dart test/widgets/garb_test.dart
+                  flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib/common/garb.dart lib/common/constants.dart lib/http/api.dart lib/common/assets.dart lib/common/widgets/custom_toast.dart lib/common/widgets/floating_navigation_bar.dart lib/models/common/nav_bar_config.dart lib/models/common/theme/theme_color_type.dart lib/pages/main/view.dart lib/pages/main/controller.dart lib/router/app_pages.dart lib/pages/home/view.dart lib/pages/dynamics/view.dart lib/pages/mine/view.dart test/widgets/garb_test.dart
 
             - name: Test bundled garb and navigation
               # Native asset hooks also compile desktop dependencies for widget tests.

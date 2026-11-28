@@ -116,6 +116,43 @@ class GarbMineCover extends StatelessWidget {
   }
 }
 
+/// Keeps profile controls at their normal size, wrapping on narrow screens.
+class GarbHeaderActions extends StatelessWidget {
+  const GarbHeaderActions({super.key, this.leading, required this.actions});
+
+  final Widget? leading;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => IconButtonTheme(
+    data: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        iconSize: 24,
+        fixedSize: const Size.square(48),
+        padding: const EdgeInsets.all(12),
+        visualDensity: VisualDensity.standard,
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ?leading,
+          Expanded(
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 4,
+              runSpacing: 4,
+              children: actions,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class GarbProfileHeader extends StatelessWidget {
   const GarbProfileHeader({
     super.key,

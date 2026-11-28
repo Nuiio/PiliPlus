@@ -11,6 +11,61 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('profile controls wrap without shrinking their icons or targets', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    for (final width in [320.0, 390.0, 768.0]) {
+      tester.view.physicalSize = Size(width, 300);
+      for (final showBack in [false, true]) {
+        var selected = -1;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: GarbBackground(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: GarbHeaderActions(
+                  leading: showBack ? BackButton(onPressed: () {}) : null,
+                  actions: [
+                    for (var index = 0; index < 7; index++)
+                      IconButton(
+                        key: ValueKey('profile-action-$index'),
+                        onPressed: () => selected = index,
+                        icon: const Icon(Icons.settings_outlined),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (var index = 0; index < 7; index++) {
+          final button = find.byKey(ValueKey('profile-action-$index'));
+          final bounds = tester.getRect(button);
+          final icon = find.descendant(of: button, matching: find.byType(Icon));
+          expect(bounds.size, const Size.square(48));
+          expect(tester.getRect(icon).size, const Size.square(24));
+          expect(bounds.left, greaterThanOrEqualTo(0));
+          expect(bounds.right, lessThanOrEqualTo(width));
+          await tester.tap(button);
+          expect(selected, index);
+        }
+        if (width == 320) {
+          expect(
+            tester.getTopLeft(find.byKey(const ValueKey('profile-action-6'))).dy,
+            greaterThan(
+              tester.getTopLeft(find.byKey(const ValueKey('profile-action-0'))).dy,
+            ),
+          );
+        }
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
   testWidgets('ambient canvas fills phones and desktops in both themes', (
     tester,
   ) async {
@@ -239,17 +294,20 @@ void main() {
                     body: ListView(
                       children: [
                         GarbProfileHeader(
-                          actions: const Padding(
-                            padding: EdgeInsets.only(right: 20),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              spacing: 24,
-                              children: [
-                                Icon(Icons.message_outlined),
-                                Icon(Icons.switch_account_outlined),
-                                Icon(Icons.settings_outlined),
-                              ],
-                            ),
+                          actions: GarbHeaderActions(
+                            actions: [
+                              for (final icon in [
+                                Icons.message_outlined,
+                                Icons.visibility_off_outlined,
+                                Icons.switch_account_outlined,
+                                Icons.dark_mode_outlined,
+                                Icons.settings_outlined,
+                              ])
+                                IconButton(
+                                  onPressed: () {},
+                                  icon: Icon(icon),
+                                ),
+                            ],
                           ),
                           profile: const Padding(
                             padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
