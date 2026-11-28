@@ -155,11 +155,8 @@ class _MainAppState extends PopScopeState<MainApp>
       if (_mainController.floatingNavBar) {
         bottomNav = Obx(
           () => FloatingNavigationBar(
-            backgroundImage: AppGarb.decoration(
-              context,
-              AppGarb.navigation,
-              fit: BoxFit.fill,
-            ).image,
+            backgroundColor: _colorScheme.surfaceContainer,
+            backgroundImage: AppGarb.navigationDecoration(context).image,
             indicatorColor: Colors.transparent,
             onDestinationSelected: _mainController.setIndex,
             selectedIndex: _mainController.selectedIndex.value,
@@ -221,11 +218,7 @@ class _MainAppState extends PopScopeState<MainApp>
 
       if (!_mainController.floatingNavBar) {
         bottomNav = DecoratedBox(
-          decoration: AppGarb.decoration(
-            context,
-            AppGarb.navigation,
-            fit: BoxFit.fill,
-          ),
+          decoration: AppGarb.navigationDecoration(context),
           child: bottomNav,
         );
       }

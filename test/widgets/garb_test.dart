@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:PiliPlus/common/garb.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -106,6 +108,91 @@ void main() {
       final image = tester.widget<Image>(find.byType(Image));
       expect((image.image as AssetImage).assetName, AppGarb.mine);
       expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('profile header blends into the page in both themes', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    for (final brightness in Brightness.values) {
+      final captureKey = GlobalKey();
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(colorScheme: ColorScheme.fromSeed(
+          seedColor: AppGarb.primary,
+          brightness: brightness,
+        )),
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: RepaintBoundary(
+            key: captureKey,
+            child: Builder(builder: (context) => Scaffold(
+              body: ListView(children: [
+                GarbProfileHeader(
+                  actions: const Padding(
+                    padding: EdgeInsets.only(right: 20),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      spacing: 24,
+                      children: [Icon(Icons.message_outlined), Icon(Icons.switch_account_outlined), Icon(Icons.settings_outlined)],
+                    ),
+                  ),
+                  profile: const Padding(
+                    padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+                    child: Column(children: [
+                      Row(children: [
+                        CircleAvatar(radius: 27, child: Text('N')),
+                        SizedBox(width: 16),
+                        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Nuiio', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                          SizedBox(height: 8),
+                          Text('硬币 55.8    经验 12660/28800'),
+                        ]),
+                      ]),
+                      SizedBox(height: 28),
+                      Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+                        Text('52\n动态', textAlign: TextAlign.center),
+                        Text('58\n关注', textAlign: TextAlign.center),
+                        Text('486\n粉丝', textAlign: TextAlign.center),
+                      ]),
+                      SizedBox(height: 20),
+                    ]),
+                  ),
+                ),
+                const Padding(padding: EdgeInsets.all(24), child: Text('我的收藏', style: TextStyle(fontSize: 18))),
+              ]),
+              bottomNavigationBar: DecoratedBox(
+                decoration: AppGarb.navigationDecoration(context),
+                child: NavigationBar(
+                  backgroundColor: Colors.transparent,
+                  indicatorColor: Colors.transparent,
+                  selectedIndex: 2,
+                  destinations: const [
+                    NavigationDestination(icon: GarbNavigationIcon('main'), label: '首页'),
+                    NavigationDestination(icon: GarbNavigationIcon('dynamic'), label: '动态'),
+                    NavigationDestination(icon: GarbNavigationIcon('myself', selected: true), label: '我的'),
+                  ],
+                ),
+              ),
+            )),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.runAsync(() async {
+        final boundary = captureKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await boundary.toImage(pixelRatio: 1);
+        try {
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          final output = File('build/garb-previews/profile-${brightness.name}.png');
+          await output.parent.create(recursive: true);
+          await output.writeAsBytes(bytes!.buffer.asUint8List());
+        } finally {
+          image.dispose();
+        }
+      });
     }
   });
 }

@@ -60,6 +60,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ steps.source.outputs.run_id }}
+          pattern: PiliPlus_*
           path: artifacts
           merge-multiple: true
           skip-decompress: true
@@ -78,14 +79,14 @@ jobs:
         with:
           tag_name: ${{ steps.release.outputs.tag }}
           name: ${{ steps.release.outputs.name }}
-          target_commitish: ${{ steps.source.outputs.sha }}
           make_latest: true
+          draft: false
           fail_on_unmatched_files: true
           body: |
             默认使用「东方收藏集·浮生若梦」装扮，包含导航图标、页面顶部背景、个人页动画与加载素材。
 
             下载下方 Assets 中对应平台的安装包即可，本机无需安装 Flutter。
-            Android 提供 arm64-v8a、armeabi-v7a 和 x86_64 APK；Windows 提供便携版 ZIP 与安装版 EXE。
+            本次所选平台的安装包见下方 Assets：Android 为 APK，Windows 为便携版 ZIP 与安装版 EXE。
 
             来源提交：${{ steps.source.outputs.sha }}
             构建记录：${{ steps.source.outputs.url }}

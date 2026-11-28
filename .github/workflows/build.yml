@@ -109,6 +109,13 @@ jobs:
                   sudo apt-get install --no-install-recommends -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev
                   flutter test --no-pub test/widgets/garb_test.dart
 
+            - name: Upload interface previews
+              uses: actions/upload-artifact@v7
+              with:
+                  name: Interface-previews
+                  path: build/garb-previews/*.png
+                  if-no-files-found: error
+
             - name: Write key
               if: github.event_name != 'pull_request'
               env:
@@ -117,10 +124,12 @@ jobs:
                   KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
                   KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
               run: |
-                  if [ -n "$SIGN_KEYSTORE_BASE64" ]; then
-                    printf '%s' "$SIGN_KEYSTORE_BASE64" | base64 --decode > android/app/key.jks
-                    printf 'storeFile=key.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+                  if [ -z "$SIGN_KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+                    echo 'Android release signing secrets are required; refusing to use an ephemeral debug key.' >&2
+                    exit 1
                   fi
+                  printf '%s' "$SIGN_KEYSTORE_BASE64" | base64 --decode > android/app/key.jks
+                  printf 'storeFile=key.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
 
             - name: Set and Extract version
               shell: pwsh
@@ -203,3 +212,41 @@ jobs:
             contents: write
         with:
             tag: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || '' }}
+
+    prepare_release:
+        name: Prepare source release
+        needs: [android, ios, mac, win_x64, linux_x64]
+        if: >-
+            always() && !cancelled() && github.event_name != 'pull_request' &&
+            !contains(needs.*.result, 'failure') &&
+            !contains(needs.*.result, 'cancelled') &&
+            contains(needs.*.result, 'success')
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - name: Create release draft at the built commit
+              uses: actions/github-script@v8
+              with:
+                  script: |
+                      const tag = `garb-${context.runNumber}-${context.sha.slice(0, 9)}`;
+                      const { data: releases } = await github.rest.repos.listReleases({
+                        ...context.repo,
+                        per_page: 100,
+                      });
+                      const existing = releases.find(release => release.tag_name === tag);
+                      if (existing) {
+                        if (existing.target_commitish !== context.sha) {
+                          throw new Error('The existing release does not match this build');
+                        }
+                        core.info('Source release already exists');
+                        return;
+                      }
+                      await github.rest.repos.createRelease({
+                        ...context.repo,
+                        tag_name: tag,
+                        target_commitish: context.sha,
+                        name: `PiliPlus · 东方收藏集·浮生若梦 · ${context.sha.slice(0, 9)}`,
+                        body: 'Build completed. Installers are being attached by Publish releases.',
+                        draft: true,
+                      });

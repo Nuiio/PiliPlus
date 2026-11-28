@@ -78,61 +78,31 @@ class _MediaPageState extends CommonPageState<MinePage>
   Widget build(BuildContext context) {
     super.build(context);
     final secondary = theme.colorScheme.secondary;
-    return Column(
-      children: [
-        DecoratedBox(
-          decoration: AppGarb.decoration(context, AppGarb.header),
-          child: Padding(
-            padding: const .symmetric(vertical: 10),
-            child: _buildHeaderActions,
-          ),
-        ),
-        Expanded(
-          child: Material(
-            type: .transparency,
-            child: refreshIndicator(
-              onRefresh: controller.onRefresh,
-              child: onBuild(
-                ListView(
-                  padding: const .only(bottom: 150),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    Stack(
-                      children: [
-                        const Positioned.fill(child: GarbMineCover()),
-                        Padding(
-                          padding: EdgeInsets.only(
-                            top: (MediaQuery.sizeOf(context).width * 0.45)
-                                .clamp(160.0, 280.0)
-                                .toDouble(),
-                          ),
-                          child: ColoredBox(
-                            color: theme.colorScheme.surface.withValues(
-                              alpha: 0.88,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 16),
-                              child: _buildUserInfo(theme, secondary),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    _buildActions(secondary),
-                    for (final tab in controller.mineTabs)
-                      switch (tab) {
-                        .favorite => Obx(_buildFav),
-                        .history => Obx(_buildHistory),
-                        .later => Obx(_buildLater),
-                        .sub => Obx(_buildSub),
-                      },
-                  ],
-                ),
+    return Material(
+      type: .transparency,
+      child: refreshIndicator(
+        onRefresh: controller.onRefresh,
+        child: onBuild(
+          ListView(
+            padding: const .only(bottom: 150),
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              GarbProfileHeader(
+                actions: _buildHeaderActions,
+                profile: _buildUserInfo(theme, secondary),
               ),
-            ),
+              _buildActions(secondary),
+              for (final tab in controller.mineTabs)
+                switch (tab) {
+                  .favorite => Obx(_buildFav),
+                  .history => Obx(_buildHistory),
+                  .later => Obx(_buildLater),
+                  .sub => Obx(_buildSub),
+                },
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 

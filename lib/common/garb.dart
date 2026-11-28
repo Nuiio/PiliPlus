@@ -34,6 +34,21 @@ abstract final class AppGarb {
       ),
     );
   }
+
+  static BoxDecoration navigationDecoration(BuildContext context) {
+    final colors = ColorScheme.of(context);
+    return BoxDecoration(
+      color: colors.surfaceContainer,
+      image: DecorationImage(
+        image: const AssetImage(navigation),
+        fit: BoxFit.fill,
+        opacity: colors.brightness == Brightness.dark ? 0.14 : 0.24,
+      ),
+      border: Border(
+        top: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.2)),
+      ),
+    );
+  }
 }
 
 class GarbNavigationIcon extends StatelessWidget {
@@ -72,7 +87,7 @@ class GarbMineCover extends StatelessWidget {
             alignment: Alignment.topCenter,
             gaplessPlayback: true,
             color: colors.brightness == Brightness.dark
-                ? const Color(0x99000000)
+                ? const Color(0x22000000)
                 : null,
             colorBlendMode: BlendMode.srcATop,
           ),
@@ -82,11 +97,14 @@ class GarbMineCover extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  colors.surface.withValues(alpha: 0.06),
-                  colors.surface.withValues(alpha: 0.15),
+                  colors.surface,
+                  colors.surface.withValues(alpha: 0.08),
+                  colors.surface.withValues(alpha: 0.1),
+                  colors.surface.withValues(alpha: 0.88),
+                  colors.surface,
                   colors.surface,
                 ],
-                stops: const [0, 0.6, 1],
+                stops: const [0, 0.17, 0.4, 0.68, 0.86, 1],
               ),
             ),
           ),
@@ -94,4 +112,38 @@ class GarbMineCover extends StatelessWidget {
       ),
     );
   }
+}
+
+class GarbProfileHeader extends StatelessWidget {
+  const GarbProfileHeader({
+    super.key,
+    required this.actions,
+    required this.profile,
+  });
+
+  final Widget actions;
+  final Widget profile;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Stack(
+      children: [
+        const Positioned.fill(child: GarbMineCover()),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: actions,
+            ),
+            SizedBox(
+              height: (constraints.maxWidth * 0.46).clamp(160.0, 260.0).toDouble(),
+            ),
+            profile,
+            const SizedBox(height: 12),
+          ],
+        ),
+      ],
+    ),
+  );
 }

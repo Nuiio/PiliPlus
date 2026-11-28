@@ -33,7 +33,9 @@
 
 推送代码到 `main` 后，GitHub Actions 的 **Build** 流程会自动检查界面代码并构建 Android APK、Windows 便携版与安装版。全部构建成功后，**Publish releases** 会自动创建版本，将安装包发布到仓库的 **Releases**，本机无需安装 Flutter。拉取请求也会进行构建检查；仅修改说明文档或原始 `garb/` 导出文件时跳过构建。
 
-**Run workflow** 仍支持手动选择 Android、iOS、macOS、Windows 和 Linux。需要固定 Android 签名时，配置仓库 Secrets：`SIGN_KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`；未配置时沿用项目的测试签名。
+Android 装扮版显示为 **PiliPlus 东方装扮**，独立包名为 `io.github.nuiio.piliplus.touhou`，可与原版同时安装；首次使用需要单独登录。后续更新使用同一份固定签名，可直接覆盖装扮版。
+
+**Run workflow** 仍支持手动选择 Android、iOS、macOS、Windows 和 Linux。Android 发布构建必须配置仓库 Secrets：`SIGN_KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`；缺失时停止构建，避免临时测试签名导致后续无法覆盖更新。需要补发已有构建时，可在 **Publish releases → Run workflow** 输入成功的 Build 运行编号，无需重新编译。
 
 ## 适配平台
 
