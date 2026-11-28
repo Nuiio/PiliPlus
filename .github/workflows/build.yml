@@ -5,12 +5,14 @@ on:
         branches: [main]
         paths-ignore:
             - "**.md"
+            - ".github/workflows/release.yml"
             - "assets/screenshots/**"
             - "garb/**"
     pull_request:
         branches: [main]
         paths-ignore:
             - "**.md"
+            - ".github/workflows/release.yml"
             - "assets/screenshots/**"
             - "garb/**"
     workflow_dispatch:

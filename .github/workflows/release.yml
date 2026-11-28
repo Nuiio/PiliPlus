@@ -1,6 +1,12 @@
 name: Publish releases
 
 on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful Build run to publish without rebuilding
+        required: true
+        type: string
   workflow_run:
     workflows: [Build]
     branches: [main]
@@ -11,30 +17,58 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.event.workflow_run.head_sha }}
+  group: release-${{ github.event.workflow_run.id || inputs.build_run_id }}
   cancel-in-progress: false
 
 jobs:
   publish:
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.event != 'pull_request'
+      github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     steps:
+      - name: Validate source build
+        id: source
+        uses: actions/github-script@v8
+        env:
+          BUILD_RUN_ID: ${{ github.event.workflow_run.id || inputs.build_run_id }}
+        with:
+          script: |
+            if (!/^\d+$/.test(process.env.BUILD_RUN_ID)) {
+              throw new Error('A numeric Build run ID is required');
+            }
+            const { data: run } = await github.rest.actions.getWorkflowRun({
+              ...context.repo,
+              run_id: Number(process.env.BUILD_RUN_ID),
+            });
+            if (run.conclusion !== 'success' ||
+                run.head_branch !== 'main' ||
+                run.head_repository?.full_name !== `${context.repo.owner}/${context.repo.repo}` ||
+                run.path !== '.github/workflows/build.yml' ||
+                run.event === 'pull_request') {
+              throw new Error('Only successful main-branch Build runs from this repository can be published');
+            }
+            core.setOutput('run_id', String(run.id));
+            core.setOutput('sha', run.head_sha);
+            core.setOutput('run_number', String(run.run_number));
+            core.setOutput('url', run.html_url);
+
       - name: Download successful build outputs
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ steps.source.outputs.run_id }}
           path: artifacts
           merge-multiple: true
+          skip-decompress: true
 
       - name: Set release version
         id: release
         env:
-          BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
-          BUILD_NUMBER: ${{ github.event.workflow_run.run_number }}
+          BUILD_SHA: ${{ steps.source.outputs.sha }}
+          BUILD_NUMBER: ${{ steps.source.outputs.run_number }}
         run: |
           printf 'tag=garb-%s-%s\n' "$BUILD_NUMBER" "${BUILD_SHA:0:9}" >> "$GITHUB_OUTPUT"
           printf 'name=PiliPlus · 东方收藏集·浮生若梦 · %s\n' "${BUILD_SHA:0:9}" >> "$GITHUB_OUTPUT"
@@ -44,7 +78,7 @@ jobs:
         with:
           tag_name: ${{ steps.release.outputs.tag }}
           name: ${{ steps.release.outputs.name }}
-          target_commitish: ${{ github.event.workflow_run.head_sha }}
+          target_commitish: ${{ steps.source.outputs.sha }}
           make_latest: true
           fail_on_unmatched_files: true
           body: |
@@ -53,6 +87,6 @@ jobs:
             下载下方 Assets 中对应平台的安装包即可，本机无需安装 Flutter。
             Android 提供 arm64-v8a、armeabi-v7a 和 x86_64 APK；Windows 提供便携版 ZIP 与安装版 EXE。
 
-            来源提交：${{ github.event.workflow_run.head_sha }}
-            构建记录：${{ github.event.workflow_run.html_url }}
+            来源提交：${{ steps.source.outputs.sha }}
+            构建记录：${{ steps.source.outputs.url }}
           files: artifacts/**/*
