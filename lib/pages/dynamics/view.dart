@@ -37,8 +37,8 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         margin: isRight ? const .only(right: 16) : const .only(left: 16),
         child: IconButton(
           tooltip: '发布动态',
-          style: ButtonStyle(
-            padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+          style: const ButtonStyle(
+            padding: WidgetStatePropertyAll(EdgeInsets.zero),
             backgroundColor: WidgetStatePropertyAll(
               Colors.transparent,
             ),

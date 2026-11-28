@@ -81,7 +81,8 @@ class _HomePageState extends CommonPageState<HomePage>
           decoration: AppGarb.decoration(context, AppGarb.header),
           child: Column(
             children: [
-              if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
+              if (!_mainController.useSideBar &&
+                  MediaQuery.isPortraitOf(context))
                 customAppBar(),
               DecoratedBox(
                 decoration: AppGarb.decoration(context, AppGarb.headerTab),

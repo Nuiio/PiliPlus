@@ -100,7 +100,12 @@ jobs:
                   flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib/common/garb.dart lib/common/assets.dart lib/common/widgets/custom_toast.dart lib/common/widgets/floating_navigation_bar.dart lib/models/common/nav_bar_config.dart lib/models/common/theme/theme_color_type.dart lib/pages/main/view.dart lib/pages/home/view.dart lib/pages/dynamics/view.dart lib/pages/mine/view.dart test/widgets/garb_test.dart
 
             - name: Test bundled garb and navigation
-              run: flutter test --no-pub test/widgets/garb_test.dart
+              # Native asset hooks also compile desktop dependencies for widget tests.
+              # Android-only builds do not install these Linux development libraries.
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install --no-install-recommends -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev
+                  flutter test --no-pub test/widgets/garb_test.dart
 
             - name: Write key
               if: github.event_name != 'pull_request'

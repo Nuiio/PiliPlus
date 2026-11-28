@@ -60,7 +60,10 @@ class LoadingWidget extends StatelessWidget {
             excludeFromSemantics: true,
           ),
           //msg
-          Text(msg, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+          Text(
+            msg,
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+          ),
         ],
       ),
     );
