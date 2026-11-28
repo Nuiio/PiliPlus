@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/garb.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -79,9 +80,12 @@ class _MediaPageState extends CommonPageState<MinePage>
     final secondary = theme.colorScheme.secondary;
     return Column(
       children: [
-        Padding(
-          padding: const .symmetric(vertical: 10),
-          child: _buildHeaderActions,
+        DecoratedBox(
+          decoration: AppGarb.decoration(context, AppGarb.header),
+          child: Padding(
+            padding: const .symmetric(vertical: 10),
+            child: _buildHeaderActions,
+          ),
         ),
         Expanded(
           child: Material(
@@ -93,7 +97,27 @@ class _MediaPageState extends CommonPageState<MinePage>
                   padding: const .only(bottom: 150),
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    _buildUserInfo(theme, secondary),
+                    Stack(
+                      children: [
+                        const Positioned.fill(child: GarbMineCover()),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: (MediaQuery.sizeOf(context).width * 0.45)
+                                .clamp(160.0, 280.0)
+                                .toDouble(),
+                          ),
+                          child: ColoredBox(
+                            color: theme.colorScheme.surface.withValues(
+                              alpha: 0.88,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: _buildUserInfo(theme, secondary),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                     _buildActions(secondary),
                     for (final tab in controller.mineTabs)
                       switch (tab) {

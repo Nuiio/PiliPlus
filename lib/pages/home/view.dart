@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/garb.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -67,7 +68,7 @@ class _HomePageState extends CommonPageState<HomePage>
       if (_homeController.hideTopBar &&
           _mainController.barHideType == .instant) {
         tabBar = Material(
-          color: _colorScheme.surface,
+          color: Colors.transparent,
           child: tabBar,
         );
       }
@@ -76,9 +77,19 @@ class _HomePageState extends CommonPageState<HomePage>
     }
     return Column(
       children: [
-        if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
-          customAppBar(),
-        tabBar,
+        DecoratedBox(
+          decoration: AppGarb.decoration(context, AppGarb.header),
+          child: Column(
+            children: [
+              if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
+                customAppBar(),
+              DecoratedBox(
+                decoration: AppGarb.decoration(context, AppGarb.headerTab),
+                child: tabBar,
+              ),
+            ],
+          ),
+        ),
         Expanded(
           child: onBuild(
             tabBarView(

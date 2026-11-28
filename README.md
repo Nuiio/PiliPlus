@@ -27,6 +27,14 @@
 
 <br/>
 
+## 此分支的装扮与自动构建
+
+默认使用「东方收藏集·浮生若梦」装扮，替换主导航图标、页面顶部背景、个人页背景与加载素材；个人页保留循环动画，系统要求减少动态效果时使用静态背景。
+
+推送代码到 `main` 后，GitHub Actions 的 **Build** 流程会自动检查界面代码并构建 Android APK、Windows 便携版与安装版。在仓库的 **Actions → Build → 对应运行 → Artifacts** 下载构建结果，本机无需安装 Flutter。拉取请求也会进行构建检查；仅修改说明文档或原始 `garb/` 导出文件时跳过构建。
+
+**Run workflow** 仍支持手动选择 Android、iOS、macOS、Windows 和 Linux。需要固定 Android 签名时，配置仓库 Secrets：`SIGN_KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD`；未配置时沿用项目的测试签名。
+
 ## 适配平台
 
 - [x] Android

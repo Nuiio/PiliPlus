@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/garb.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,7 +41,6 @@ class LoadingWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
     return Container(
       padding: const .symmetric(horizontal: 30, vertical: 20),
       decoration: BoxDecoration(
@@ -52,12 +52,15 @@ class LoadingWidget extends StatelessWidget {
         mainAxisSize: .min,
         children: [
           //loading animation
-          CircularProgressIndicator(
-            strokeWidth: 3,
-            valueColor: AlwaysStoppedAnimation(onSurfaceVariant),
+          Image.asset(
+            AppGarb.loading,
+            width: 80,
+            height: 80,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
           ),
           //msg
-          Text(msg, style: TextStyle(color: onSurfaceVariant)),
+          Text(msg, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
         ],
       ),
     );

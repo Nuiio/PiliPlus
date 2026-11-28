@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/garb.dart';
+
 abstract final class Assets {
   static const digitalNum = 'digital_id_num';
 
@@ -8,7 +10,7 @@ abstract final class Assets {
 
   static const vipIcon = 'assets/images/big-vip.svg';
   static const avatarPlaceHolder = 'assets/images/noface.jpeg';
-  static const loading = 'assets/images/loading.png';
+  static const loading = AppGarb.loading;
   static const buffering = 'assets/images/loading.webp';
   static const topicHeader = 'assets/images/topic-header-bg.png';
   static const trendingBanner = 'assets/images/trending_banner.png';

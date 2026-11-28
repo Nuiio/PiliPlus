@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:PiliPlus/common/garb.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -154,6 +155,12 @@ class _MainAppState extends PopScopeState<MainApp>
       if (_mainController.floatingNavBar) {
         bottomNav = Obx(
           () => FloatingNavigationBar(
+            backgroundImage: AppGarb.decoration(
+              context,
+              AppGarb.navigation,
+              fit: BoxFit.fill,
+            ).image,
+            indicatorColor: Colors.transparent,
             onDestinationSelected: _mainController.setIndex,
             selectedIndex: _mainController.selectedIndex.value,
             destinations: _mainController.navigationBars
@@ -170,6 +177,10 @@ class _MainAppState extends PopScopeState<MainApp>
       } else if (_mainController.enableMYBar) {
         bottomNav = Obx(
           () => NavigationBar(
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            indicatorColor: Colors.transparent,
+            elevation: 0,
             maintainBottomViewPadding: true,
             onDestinationSelected: _mainController.setIndex,
             selectedIndex: _mainController.selectedIndex.value,
@@ -187,6 +198,8 @@ class _MainAppState extends PopScopeState<MainApp>
       } else {
         bottomNav = Obx(
           () => BottomNavigationBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
             currentIndex: _mainController.selectedIndex.value,
             onTap: _mainController.setIndex,
             iconSize: 16,
@@ -203,6 +216,17 @@ class _MainAppState extends PopScopeState<MainApp>
                 )
                 .toList(),
           ),
+        );
+      }
+
+      if (!_mainController.floatingNavBar) {
+        bottomNav = DecoratedBox(
+          decoration: AppGarb.decoration(
+            context,
+            AppGarb.navigation,
+            fit: BoxFit.fill,
+          ),
+          child: bottomNav,
         );
       }
 
