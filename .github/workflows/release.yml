@@ -1,0 +1,58 @@
+name: Publish releases
+
+on:
+  workflow_run:
+    workflows: [Build]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download successful build outputs
+        uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: artifacts
+          merge-multiple: true
+
+      - name: Set release version
+        id: release
+        env:
+          BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
+          BUILD_NUMBER: ${{ github.event.workflow_run.run_number }}
+        run: |
+          printf 'tag=garb-%s-%s\n' "$BUILD_NUMBER" "${BUILD_SHA:0:9}" >> "$GITHUB_OUTPUT"
+          printf 'name=PiliPlus · 东方收藏集·浮生若梦 · %s\n' "${BUILD_SHA:0:9}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish installers to Releases
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: ${{ steps.release.outputs.name }}
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
+          make_latest: true
+          fail_on_unmatched_files: true
+          body: |
+            默认使用「东方收藏集·浮生若梦」装扮，包含导航图标、页面顶部背景、个人页动画与加载素材。
+
+            下载下方 Assets 中对应平台的安装包即可，本机无需安装 Flutter。
+            Android 提供 arm64-v8a、armeabi-v7a 和 x86_64 APK；Windows 提供便携版 ZIP 与安装版 EXE。
+
+            来源提交：${{ github.event.workflow_run.head_sha }}
+            构建记录：${{ github.event.workflow_run.html_url }}
+          files: artifacts/**/*
