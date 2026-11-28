@@ -174,8 +174,8 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
       backgroundColor: Colors.transparent,
       appBar: PreferredSize(
         preferredSize: const .fromHeight(50),
-        child: DecoratedBox(
-          decoration: AppGarb.decoration(context, AppGarb.header),
+        child: Material(
+          type: MaterialType.transparency,
           child: Row(
             children: [
               ?leading,

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/garb.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/grpc/dyn.dart';
 import 'package:PiliPlus/http/loading_state.dart';
@@ -278,7 +279,7 @@ class MainController extends GetxController
       setIndex(_mineIndex!);
     } else {
       Get.to(
-        const Material(
+        const GarbBackground(
           child: ViewSafeArea(
             top: true,
             child: MinePage(showBackBtn: true),

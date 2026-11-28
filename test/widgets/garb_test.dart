@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:PiliPlus/common/garb.dart';
+import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,106 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('ambient canvas fills phones and desktops in both themes', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    for (final brightness in Brightness.values) {
+      for (final size in [const Size(320, 844), const Size(1052, 558)]) {
+        tester.view.physicalSize = size;
+        final captureKey = GlobalKey();
+        var taps = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: AppGarb.primary,
+                brightness: brightness,
+              ),
+            ),
+            home: RepaintBoundary(
+              key: captureKey,
+              child: MediaQuery(
+                data: const MediaQueryData(
+                  viewPadding: EdgeInsets.fromLTRB(24, 32, 24, 0),
+                ),
+                child: GarbBackground(
+                  child: ViewSafeArea(
+                    top: true,
+                    child: Center(
+                      child: TextButton(
+                        onPressed: () => taps++,
+                        child: const Text('Touhou'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.runAsync(
+          () => precacheImage(
+            const AssetImage(AppGarb.ambient),
+            tester.element(find.byType(GarbBackground)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Touhou'));
+        await tester.pumpAndSettle();
+        expect(taps, 1);
+        expect(tester.takeException(), isNull);
+        await tester.runAsync(() async {
+          final boundary =
+              captureKey.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
+          final image = await boundary.toImage(pixelRatio: 1);
+          try {
+            final pixels = (await image.toByteData())!;
+            Color pixelAt(int x, int y) {
+              final offset = (y * image.width + x) * 4;
+              expect(pixels.getUint8(offset + 3), 255);
+              return Color.fromARGB(
+                255,
+                pixels.getUint8(offset),
+                pixels.getUint8(offset + 1),
+                pixels.getUint8(offset + 2),
+              );
+            }
+
+            final corners = [
+              pixelAt(0, 0),
+              pixelAt(image.width - 1, 0),
+              pixelAt(0, image.height - 1),
+              pixelAt(image.width - 1, image.height - 1),
+            ];
+            // Catch an unloaded/covered texture and an unreadable theme tint.
+            expect(corners.toSet().length, greaterThan(1));
+            for (final color in corners) {
+              expect(
+                color.computeLuminance(),
+                brightness == Brightness.dark
+                    ? lessThan(0.15)
+                    : greaterThan(0.4),
+              );
+            }
+            final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+            final output = File(
+              'build/garb-previews/ambient-${brightness.name}-'
+              '${size.width.toInt()}.png',
+            );
+            await output.parent.create(recursive: true);
+            await output.writeAsBytes(bytes!.buffer.asUint8List());
+          } finally {
+            image.dispose();
+          }
+        });
+      }
+    }
+  });
 
   test('bundled garb images decode and the personal cover animates', () async {
     final assets = [
@@ -18,6 +119,7 @@ void main() {
       AppGarb.mine,
       AppGarb.mineAnimated,
       AppGarb.loading,
+      AppGarb.ambient,
       for (final name in ['main', 'dynamic', 'myself', 'pub_btn_bg']) ...[
         AppGarb.navigationIcon(name),
         AppGarb.navigationIcon(name, selected: true),
@@ -54,7 +156,7 @@ void main() {
           home: StatefulBuilder(
             builder: (context, setState) => Scaffold(
               bottomNavigationBar: DecoratedBox(
-                decoration: AppGarb.decoration(context, AppGarb.navigation),
+                decoration: AppGarb.navigationDecoration(context),
                 child: NavigationBar(
                   selectedIndex: selected,
                   onDestinationSelected: (value) =>
@@ -118,71 +220,125 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     for (final brightness in Brightness.values) {
       final captureKey = GlobalKey();
-      await tester.pumpWidget(MaterialApp(
-        theme: ThemeData(colorScheme: ColorScheme.fromSeed(
-          seedColor: AppGarb.primary,
-          brightness: brightness,
-        )),
-        home: MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: RepaintBoundary(
-            key: captureKey,
-            child: Builder(builder: (context) => Scaffold(
-              body: ListView(children: [
-                GarbProfileHeader(
-                  actions: const Padding(
-                    padding: EdgeInsets.only(right: 20),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      spacing: 24,
-                      children: [Icon(Icons.message_outlined), Icon(Icons.switch_account_outlined), Icon(Icons.settings_outlined)],
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppGarb.primary,
+              brightness: brightness,
+            ),
+          ),
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: RepaintBoundary(
+              key: captureKey,
+              child: GarbBackground(
+                child: Builder(
+                  builder: (context) => Scaffold(
+                    backgroundColor: Colors.transparent,
+                    body: ListView(
+                      children: [
+                        GarbProfileHeader(
+                          actions: const Padding(
+                            padding: EdgeInsets.only(right: 20),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              spacing: 24,
+                              children: [
+                                Icon(Icons.message_outlined),
+                                Icon(Icons.switch_account_outlined),
+                                Icon(Icons.settings_outlined),
+                              ],
+                            ),
+                          ),
+                          profile: const Padding(
+                            padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    CircleAvatar(radius: 27, child: Text('N')),
+                                    SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Nuiio',
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          SizedBox(height: 8),
+                                          Text('硬币 55.8    经验 12660/28800'),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 28),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceAround,
+                                  children: [
+                                    Text('52\n动态', textAlign: TextAlign.center),
+                                    Text('58\n关注', textAlign: TextAlign.center),
+                                    Text('486\n粉丝', textAlign: TextAlign.center),
+                                  ],
+                                ),
+                                SizedBox(height: 20),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                            '我的收藏',
+                            style: TextStyle(fontSize: 18),
+                          ),
+                        ),
+                      ],
+                    ),
+                    bottomNavigationBar: DecoratedBox(
+                      decoration: AppGarb.navigationDecoration(context),
+                      child: NavigationBar(
+                        backgroundColor: Colors.transparent,
+                        surfaceTintColor: Colors.transparent,
+                        elevation: 0,
+                        indicatorColor: Colors.transparent,
+                        selectedIndex: 2,
+                        destinations: const [
+                          NavigationDestination(
+                            icon: GarbNavigationIcon('main'),
+                            label: '首页',
+                          ),
+                          NavigationDestination(
+                            icon: GarbNavigationIcon('dynamic'),
+                            label: '动态',
+                          ),
+                          NavigationDestination(
+                            icon: GarbNavigationIcon('myself', selected: true),
+                            label: '我的',
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  profile: const Padding(
-                    padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
-                    child: Column(children: [
-                      Row(children: [
-                        CircleAvatar(radius: 27, child: Text('N')),
-                        SizedBox(width: 16),
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Nuiio', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                          SizedBox(height: 8),
-                          Text('硬币 55.8    经验 12660/28800'),
-                        ]),
-                      ]),
-                      SizedBox(height: 28),
-                      Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                        Text('52\n动态', textAlign: TextAlign.center),
-                        Text('58\n关注', textAlign: TextAlign.center),
-                        Text('486\n粉丝', textAlign: TextAlign.center),
-                      ]),
-                      SizedBox(height: 20),
-                    ]),
-                  ),
-                ),
-                const Padding(padding: EdgeInsets.all(24), child: Text('我的收藏', style: TextStyle(fontSize: 18))),
-              ]),
-              bottomNavigationBar: DecoratedBox(
-                decoration: AppGarb.navigationDecoration(context),
-                child: NavigationBar(
-                  backgroundColor: Colors.transparent,
-                  indicatorColor: Colors.transparent,
-                  selectedIndex: 2,
-                  destinations: const [
-                    NavigationDestination(icon: GarbNavigationIcon('main'), label: '首页'),
-                    NavigationDestination(icon: GarbNavigationIcon('dynamic'), label: '动态'),
-                    NavigationDestination(icon: GarbNavigationIcon('myself', selected: true), label: '我的'),
-                  ],
                 ),
               ),
-            )),
+            ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.runAsync(() async {
-        final boundary = captureKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final boundary =
+            captureKey.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final image = await boundary.toImage(pixelRatio: 1);
         try {
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);

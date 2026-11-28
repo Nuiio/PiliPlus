@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/garb.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -77,17 +76,14 @@ class _HomePageState extends CommonPageState<HomePage>
     }
     return Column(
       children: [
-        DecoratedBox(
-          decoration: AppGarb.decoration(context, AppGarb.header),
+        Material(
+          type: MaterialType.transparency,
           child: Column(
             children: [
               if (!_mainController.useSideBar &&
                   MediaQuery.isPortraitOf(context))
                 customAppBar(),
-              DecoratedBox(
-                decoration: AppGarb.decoration(context, AppGarb.headerTab),
-                child: tabBar,
-              ),
+              tabBar,
             ],
           ),
         ),

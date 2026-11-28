@@ -1,3 +1,5 @@
+import 'package:PiliPlus/common/garb.dart';
+import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/pages/article/view.dart';
 import 'package:PiliPlus/pages/article_list/view.dart';
 import 'package:PiliPlus/pages/audio/view.dart';
@@ -75,7 +77,12 @@ class Routes {
   static final List<GetPage<dynamic>> getPages = [
     GetPage(name: '/', page: () => const MainApp()),
     // 首页(推荐)
-    GetPage(name: '/home', page: () => const HomePage()),
+    GetPage(
+      name: '/home',
+      page: () => const GarbBackground(
+        child: ViewSafeArea(top: true, child: HomePage()),
+      ),
+    ),
     // 热门
     GetPage(name: '/hot', page: () => const HotPage()),
     // 视频详情
@@ -97,7 +104,12 @@ class Routes {
     // 搜索结果
     GetPage(name: '/searchResult', page: () => const SearchResultPage()),
     // 动态
-    GetPage(name: '/dynamics', page: () => const DynamicsPage()),
+    GetPage(
+      name: '/dynamics',
+      page: () => const GarbBackground(
+        child: ViewSafeArea(top: true, child: DynamicsPage()),
+      ),
+    ),
     // 动态详情
     GetPage(name: '/dynamicDetail', page: () => const DynamicDetailPage()),
     // 关注

@@ -78,12 +78,13 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.release.outputs.tag }}
+          target_commitish: ${{ steps.source.outputs.sha }}
           name: ${{ steps.release.outputs.name }}
           make_latest: true
           draft: false
           fail_on_unmatched_files: true
           body: |
-            默认使用「东方收藏集·浮生若梦」装扮，包含导航图标、页面顶部背景、个人页动画与加载素材。
+            默认使用「东方收藏集·浮生若梦」装扮，包含全屏柔和模糊渐变背景、半透明导航、渐隐衔接的个人页动画与加载素材，并适配明暗主题。
 
             下载下方 Assets 中对应平台的安装包即可，本机无需安装 Flutter。
             本次所选平台的安装包见下方 Assets：Android 为 APK，Windows 为便携版 ZIP 与安装版 EXE。
