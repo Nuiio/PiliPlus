@@ -19,6 +19,7 @@ import 'package:PiliPlus/models/common/sponsor_block/segment_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/skip_type.dart';
 import 'package:PiliPlus/models/common/super_chat_type.dart';
 import 'package:PiliPlus/models/common/super_resolution_type.dart';
+import 'package:PiliPlus/models/common/theme/app_style.dart';
 import 'package:PiliPlus/models/common/theme/theme_type.dart';
 import 'package:PiliPlus/models/common/video/base_quality.dart';
 import 'package:PiliPlus/models/common/video/cdn_type.dart';
@@ -96,6 +97,9 @@ abstract final class Pref {
   );
 
   static ThemeType get themeType => ThemeType.values[_themeTypeInt];
+
+  static AppStyle get appStyle =>
+      AppStyle.fromStorage(_setting.get(SettingBoxKey.appStyle));
 
   static ThemeMode get themeMode => switch (_themeTypeInt) {
     0 => ThemeMode.light,

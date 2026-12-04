@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/theme/app_style_theme.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/font_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -57,7 +58,7 @@ abstract final class ThemeUtils {
       );
     }
 
-    final theme = ThemeData(
+    var theme = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
@@ -165,6 +166,7 @@ abstract final class ThemeUtils {
         },
       ),
     );
+    theme = AppStyleTheme.apply(theme, Pref.appStyle);
     if (isDark && Pref.isPureBlackTheme) {
       return darkenTheme(theme);
     }

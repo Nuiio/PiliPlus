@@ -8,6 +8,7 @@ import 'package:PiliPlus/pages/about/view.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:PiliPlus/pages/setting/common_setting.dart';
 import 'package:PiliPlus/pages/setting/widgets/multi_select_dialog.dart';
+import 'package:PiliPlus/pages/setting/widgets/settings_card.dart';
 import 'package:PiliPlus/pages/webdav/view.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
@@ -80,7 +81,7 @@ class _SettingPageState extends State<SettingPage> {
     ),
     _SettingsModel(
       type: .styleSetting,
-      subtitle: '横屏适配（平板）、侧栏、列宽、首页、动态红点、主题、字号、图片、帧率等',
+      subtitle: '界面风格（Material / Miuix）、横屏适配、侧栏、主题、字号、图片等',
       icon: Icon(Icons.style_outlined),
     ),
     _SettingsModel(
@@ -183,35 +184,43 @@ class _SettingPageState extends State<SettingPage> {
         ..._items
             .take(_items.length - 1)
             .map(
-              (item) => ListTile(
-                tileColor: _getTileColor(theme, item.type),
-                onTap: () => _toPage(item.type),
-                leading: item.icon,
-                title: Text(item.type.title, style: titleStyle),
-                subtitle: item.subtitle == null
-                    ? null
-                    : Text(item.subtitle!, style: subTitleStyle),
+              (item) => SettingsCard(
+                child: ListTile(
+                  tileColor: _getTileColor(theme, item.type),
+                  onTap: () => _toPage(item.type),
+                  leading: item.icon,
+                  title: Text(item.type.title, style: titleStyle),
+                  subtitle: item.subtitle == null
+                      ? null
+                      : Text(item.subtitle!, style: subTitleStyle),
+                ),
               ),
             ),
-        ListTile(
-          onTap: () => LoginPageController.switchAccountDialog(context),
-          leading: const Icon(Icons.switch_account_outlined),
-          title: Text('切换账号', style: titleStyle),
+        SettingsCard(
+          child: ListTile(
+            onTap: () => LoginPageController.switchAccountDialog(context),
+            leading: const Icon(Icons.switch_account_outlined),
+            title: Text('切换账号', style: titleStyle),
+          ),
         ),
         Obx(
           () => _noAccount.value
               ? const SizedBox.shrink()
-              : ListTile(
-                  leading: const Icon(Icons.logout_outlined),
-                  onTap: () => _logoutDialog(context),
-                  title: Text('退出登录', style: titleStyle),
+              : SettingsCard(
+                  child: ListTile(
+                    leading: const Icon(Icons.logout_outlined),
+                    onTap: () => _logoutDialog(context),
+                    title: Text('退出登录', style: titleStyle),
+                  ),
                 ),
         ),
-        ListTile(
-          tileColor: _getTileColor(theme, _items.last.type),
-          onTap: () => _toPage(_items.last.type),
-          leading: _items.last.icon,
-          title: Text(_items.last.type.title, style: titleStyle),
+        SettingsCard(
+          child: ListTile(
+            tileColor: _getTileColor(theme, _items.last.type),
+            onTap: () => _toPage(_items.last.type),
+            leading: _items.last.icon,
+            title: Text(_items.last.type.title, style: titleStyle),
+          ),
         ),
       ],
     );

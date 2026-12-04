@@ -232,6 +232,7 @@ abstract final class SettingBoxKey {
       systemProxyPort = 'systemProxyPort';
 
   static const String themeMode = 'themeMode',
+      appStyle = 'appStyle',
       defaultTextScale = 'textScale',
       appFontWeightV2 = 'appFontWeightV2',
       dynamicColor = 'dynamicColor',
