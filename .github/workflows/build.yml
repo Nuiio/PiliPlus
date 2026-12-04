@@ -103,16 +103,17 @@ jobs:
 
             - name: Check interface styles
               run: |
-                  dart format --output=none lib/common/theme/app_style_theme.dart lib/models/common/theme/app_style.dart lib/pages/setting/models/app_style_setting.dart lib/pages/setting/models/style_settings.dart lib/pages/setting/widgets/settings_card.dart lib/pages/setting/common_setting.dart lib/pages/setting/view.dart lib/pages/settings_search/view.dart lib/utils/storage_key.dart lib/utils/storage_pref.dart lib/utils/theme_utils.dart test/widgets/app_style_test.dart
-                  flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib/common/theme/app_style_theme.dart lib/models/common/theme/app_style.dart lib/pages/setting/models/app_style_setting.dart lib/pages/setting/models/style_settings.dart lib/pages/setting/widgets/settings_card.dart lib/pages/setting/common_setting.dart lib/pages/setting/view.dart lib/pages/settings_search/view.dart lib/utils/storage_key.dart lib/utils/storage_pref.dart lib/utils/theme_utils.dart test/widgets/app_style_test.dart
+                  dart format --output=none lib/common/theme/app_style_theme.dart lib/models/common/theme/app_style.dart lib/pages/setting/models/app_style_setting.dart lib/pages/setting/models/style_settings.dart lib/pages/setting/widgets/settings_card.dart lib/pages/setting/common_setting.dart lib/pages/setting/view.dart lib/pages/settings_search/view.dart lib/utils/storage_key.dart lib/utils/storage_pref.dart lib/utils/theme_utils.dart test/widgets/app_style_test.dart test/utils/app_style_storage_test.dart
+                  flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib/common/theme/app_style_theme.dart lib/models/common/theme/app_style.dart lib/pages/setting/models/app_style_setting.dart lib/pages/setting/models/style_settings.dart lib/pages/setting/widgets/settings_card.dart lib/pages/setting/common_setting.dart lib/pages/setting/view.dart lib/pages/settings_search/view.dart lib/utils/storage_key.dart lib/utils/storage_pref.dart lib/utils/theme_utils.dart test/widgets/app_style_test.dart test/utils/app_style_storage_test.dart
 
             - name: Test bundled garb, navigation and interface styles
+              timeout-minutes: 10
               # Native asset hooks also compile desktop dependencies for widget tests.
               # Android-only builds do not install these Linux development libraries.
               run: |
                   sudo apt-get update
                   sudo apt-get install --no-install-recommends -y clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev
-                  flutter test --no-pub test/widgets/garb_test.dart test/widgets/app_style_test.dart
+                  flutter test --no-pub test/widgets/garb_test.dart test/widgets/app_style_test.dart test/utils/app_style_storage_test.dart
 
             - name: Upload interface previews
               uses: actions/upload-artifact@v7
