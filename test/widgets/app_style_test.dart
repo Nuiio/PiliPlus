@@ -41,7 +41,7 @@ void main() {
   });
 
   tearDownAll(() async {
-    await Get.reset();
+    Get.reset();
     await Hive.close();
     await tempDir.delete(recursive: true);
   });
